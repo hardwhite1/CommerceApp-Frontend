@@ -17,7 +17,7 @@ export class AuthService {
 
   //register a new user
   register(user: Register): Observable<any> {
-    return this.httpClient.post<any>(`${this.apiUrl}/register`, user);
+    return this.httpClient.post<any>(`${this.apiUrl}/auth/register`, user);
   }
 
   //authenticate an existing user
