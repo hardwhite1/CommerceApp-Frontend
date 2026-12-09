@@ -1,1 +1,190 @@
-<p>register works!</p>
+<main class="register-page">
+  <section class="register-card" aria-labelledby="register-title">
+    <header class="register-header">
+      <p class="eyebrow">WELCOME</p>
+      <h1 id="register-title">Create your account</h1>
+      <p class="intro">Enter your details below to get started.</p>
+    </header>
+
+    <form [formGroup]="formGroup" (ngSubmit)="onSubmit()" novalidate>
+      <fieldset class="form-section">
+        <legend>Personal details</legend>
+
+        <div class="field">
+          <label for="fullName">Full name <span aria-hidden="true">*</span></label>
+          <input
+            id="fullName"
+            type="text"
+            formControlName="fullName"
+            autocomplete="name"
+            placeholder="Jane Smith"
+            [class.invalid]="formGroup.get('fullName')?.invalid && formGroup.get('fullName')?.touched"
+            [attr.aria-invalid]="formGroup.get('fullName')?.invalid && formGroup.get('fullName')?.touched"
+            aria-describedby="fullName-error">
+          <small id="fullName-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('fullName')?.hasError('required') && formGroup.get('fullName')?.touched">
+            Enter your full name.
+          </small>
+          <small id="fullName-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('fullName')?.hasError('pattern') && formGroup.get('fullName')?.touched">
+            Your name cannot contain only spaces.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="email">Email address <span aria-hidden="true">*</span></label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [class.invalid]="formGroup.get('email')?.invalid && formGroup.get('email')?.touched"
+            [attr.aria-invalid]="formGroup.get('email')?.invalid && formGroup.get('email')?.touched"
+            aria-describedby="email-error">
+          <small id="email-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('email')?.hasError('required') && formGroup.get('email')?.touched">
+            Enter your email address.
+          </small>
+          <small id="email-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('email')?.hasError('email') && formGroup.get('email')?.touched">
+            Enter a valid email address.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="phoneNumber">Phone number <span aria-hidden="true">*</span></label>
+          <input
+            id="phoneNumber"
+            type="tel"
+            formControlName="phoneNumber"
+            autocomplete="tel"
+            placeholder="+1 555 123 4567"
+            [class.invalid]="formGroup.get('phoneNumber')?.invalid && formGroup.get('phoneNumber')?.touched"
+            [attr.aria-invalid]="formGroup.get('phoneNumber')?.invalid && formGroup.get('phoneNumber')?.touched"
+            aria-describedby="phoneNumber-hint phoneNumber-error">
+          <small id="phoneNumber-hint" class="field-hint">Use 7–15 digits; spaces and +, parentheses, dots or hyphens are allowed.</small>
+          <small id="phoneNumber-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('phoneNumber')?.hasError('required') && formGroup.get('phoneNumber')?.touched">
+            Enter your phone number.
+          </small>
+          <small id="phoneNumber-error" class="field-error" role="alert"
+            *ngIf="(formGroup.get('phoneNumber')?.hasError('pattern') || formGroup.get('phoneNumber')?.hasError('maxlength')) && formGroup.get('phoneNumber')?.touched">
+            Enter a phone number using the characters shown above.
+          </small>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>Address</legend>
+        <div formGroupName="address" class="address-fields">
+          <div class="field field-wide">
+            <label for="addressLine1">Address line 1 <span aria-hidden="true">*</span></label>
+            <input id="addressLine1" type="text" formControlName="addressLine1" autocomplete="address-line1"
+              [class.invalid]="formGroup.get('address.addressLine1')?.invalid && formGroup.get('address.addressLine1')?.touched"
+              [attr.aria-invalid]="formGroup.get('address.addressLine1')?.invalid && formGroup.get('address.addressLine1')?.touched"
+              aria-describedby="addressLine1-error">
+            <small id="addressLine1-error" class="field-error" role="alert"
+              *ngIf="formGroup.get('address.addressLine1')?.hasError('required') && formGroup.get('address.addressLine1')?.touched">
+              Enter your street address.
+            </small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="addressLine2">Address line 2 <span class="optional">(optional)</span></label>
+            <input id="addressLine2" type="text" formControlName="addressLine2" autocomplete="address-line2">
+          </div>
+
+          <div class="field">
+            <label for="city">City <span aria-hidden="true">*</span></label>
+            <input id="city" type="text" formControlName="city" autocomplete="address-level2"
+              [class.invalid]="formGroup.get('address.city')?.invalid && formGroup.get('address.city')?.touched"
+              [attr.aria-invalid]="formGroup.get('address.city')?.invalid && formGroup.get('address.city')?.touched"
+              aria-describedby="city-error">
+            <small id="city-error" class="field-error" role="alert"
+              *ngIf="formGroup.get('address.city')?.hasError('required') && formGroup.get('address.city')?.touched">
+              Enter your city.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="county">County / Region <span aria-hidden="true">*</span></label>
+            <input id="county" type="text" formControlName="county" autocomplete="address-level1"
+              [class.invalid]="formGroup.get('address.county')?.invalid && formGroup.get('address.county')?.touched"
+              [attr.aria-invalid]="formGroup.get('address.county')?.invalid && formGroup.get('address.county')?.touched"
+              aria-describedby="county-error">
+            <small id="county-error" class="field-error" role="alert"
+              *ngIf="formGroup.get('address.county')?.hasError('required') && formGroup.get('address.county')?.touched">
+              Enter your county or region.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="postalCode">Postal code <span class="optional">(optional)</span></label>
+            <input id="postalCode" type="text" formControlName="postalCode" autocomplete="postal-code">
+          </div>
+
+          <div class="field">
+            <label for="country">Country <span aria-hidden="true">*</span></label>
+            <input id="country" type="text" formControlName="country" autocomplete="country-name"
+              [class.invalid]="formGroup.get('address.country')?.invalid && formGroup.get('address.country')?.touched"
+              [attr.aria-invalid]="formGroup.get('address.country')?.invalid && formGroup.get('address.country')?.touched"
+              aria-describedby="country-error">
+            <small id="country-error" class="field-error" role="alert"
+              *ngIf="formGroup.get('address.country')?.hasError('required') && formGroup.get('address.country')?.touched">
+              Enter your country.
+            </small>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>Set a password</legend>
+        <div class="field">
+          <label for="password">Password <span aria-hidden="true">*</span></label>
+          <input id="password" type="password" formControlName="password" autocomplete="new-password"
+            [class.invalid]="formGroup.get('password')?.invalid && formGroup.get('password')?.touched"
+            [attr.aria-invalid]="formGroup.get('password')?.invalid && formGroup.get('password')?.touched"
+            aria-describedby="password-hint password-error">
+          <small id="password-hint" class="field-hint">Must be at least 6 characters.</small>
+          <small id="password-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('password')?.hasError('required') && formGroup.get('password')?.touched">
+            Enter a password.
+          </small>
+          <small id="password-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('password')?.hasError('minlength') && formGroup.get('password')?.touched">
+            Your password must be at least 6 characters.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirm password <span aria-hidden="true">*</span></label>
+          <input id="confirmPassword" type="password" formControlName="confirmPassword" autocomplete="new-password"
+            [class.invalid]="(formGroup.get('confirmPassword')?.invalid || formGroup.hasError('passwordsMismatch')) && formGroup.get('confirmPassword')?.touched"
+            [attr.aria-invalid]="(formGroup.get('confirmPassword')?.invalid || formGroup.hasError('passwordsMismatch')) && formGroup.get('confirmPassword')?.touched"
+            aria-describedby="confirmPassword-error">
+          <small id="confirmPassword-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('confirmPassword')?.hasError('required') && formGroup.get('confirmPassword')?.touched">
+            Confirm your password.
+          </small>
+          <small id="confirmPassword-error" class="field-error" role="alert"
+            *ngIf="formGroup.get('confirmPassword')?.hasError('minlength') && formGroup.get('confirmPassword')?.touched">
+            Confirmation must be at least 6 characters.
+          </small>
+          <small id="confirmPassword-error" class="field-error" role="alert"
+            *ngIf="formGroup.hasError('passwordsMismatch') && formGroup.get('confirmPassword')?.touched">
+            Passwords do not match.
+          </small>
+        </div>
+      </fieldset>
+
+      <p class="submit-error" role="alert" *ngIf="submitError">{{ submitError }}</p>
+
+      <button class="submit-button" type="submit" [disabled]="isSubmitting">
+        <span *ngIf="!isSubmitting">Create account</span>
+        <span *ngIf="isSubmitting">Creating account…</span>
+      </button>
+      <p class="required-note">Fields marked with * are required.</p>
+    </form>
+  </section>
+</main>
