@@ -10,13 +10,29 @@ import {
 import { AuthService } from '../services/auth.service';
 import { Router } from '@angular/router';
 
-const passwordsMatch: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+// const passwordsMatch: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+//   const password = control.get('password')?.value;
+//   const confirmPassword = control.get('confirmPassword')?.value;
+
+//   return password && confirmPassword && password !== confirmPassword
+//     ? { passwordsMismatch: true }
+//     : null;
+// };
+
+const passwordsMatch: ValidatorFn = (
+  control: AbstractControl
+): ValidationErrors | null => {
+
   const password = control.get('password')?.value;
   const confirmPassword = control.get('confirmPassword')?.value;
 
-  return password && confirmPassword && password !== confirmPassword
-    ? { passwordsMismatch: true }
-    : null;
+  if (!password || !confirmPassword) {
+    return null;
+  }
+
+  return password === confirmPassword
+    ? null
+    : { passwordsMismatch: true };
 };
 
 @Component({
