@@ -6,7 +6,6 @@ import { environment } from 'src/environments/environment';
 
 import { CartItems } from '../models/cart-items.model';
 import { Carts } from '../models/carts.model';
-
 @Injectable({
   providedIn: 'root'
 })
