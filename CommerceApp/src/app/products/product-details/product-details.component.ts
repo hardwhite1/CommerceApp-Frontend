@@ -141,58 +141,28 @@ export class ProductDetailsComponent implements OnInit {
     });
   }
 
-  addItemToCart(): void
-  {
-    if (!this.product || this.isAddingToCart)
-    {
-      return;
-    }
+  addItemToCart(): void {
 
-    const normalizedQuantity = Number.isFinite(this.quantity) ? Math.trunc(this.quantity) : 0;
-    const availableQuantity = this.availableStock;
+    this.cartsService.getMyCart().subscribe({
+      next: cart => {
 
-    if (normalizedQuantity < 1 || normalizedQuantity > availableQuantity) {
-      this.snackBar.open('Please select a valid quantity for this product.', 'Close', {
-        duration: 3000,
-        horizontalPosition: 'end',
-        verticalPosition: 'top'
-      });
-      return;
-    }
-
-    const product = this.product;
-    const cartId$ = this.cartId === null
-      ? this.cartsService.createCart().pipe(
-          tap(cart => {
-            this.cartId = cart.id;
-            localStorage.setItem(this.cartStorageKey, String(cart.id));
-          }),
-          map(cart => cart.id)
-        )
-      : of(this.cartId);
-
-    this.isAddingToCart = true;
-    cartId$.pipe(
-      switchMap(cartId =>
-        this.cartsService.AddItemsToCart(cartId, product.id, normalizedQuantity)
-      ),
-      finalize(() => this.isAddingToCart = false)
-    ).subscribe({
-      next: ()=>{
-        this.snackBar.open('Product added to your cart successfully!', 'Close', {
-          duration: 5000,
-          horizontalPosition: 'end',
-          verticalPosition: 'top'
+        this.cartsService.AddItemsToCart(
+          cart.id,
+          this.product!.id,
+          this.quantity
+        ).subscribe({
+          next: updatedCart => {
+            console.log('Product added successfully', updatedCart);
+          },
+          error: err => {
+            console.error('Unable to add product:', err);
+          }
         });
-        this.router.navigate(['checkout/', this.cartId]);
+
       },
-      error: err=>{
-        console.error(err);
-        this.snackBar.open('Unable to add this product to your cart. Please try again.', 'Close', {
-          duration: 5000
-        });
+      error: err => {
+        console.error('Unable to retrieve cart:', err);
       }
     });
   }
-
 }
