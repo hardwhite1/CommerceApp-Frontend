@@ -15,26 +15,26 @@ export class ProductsServiceService {
 
   getAllProducts(): Observable<Products[]> 
   {
-    return this.httpClient.get<Products[]>(`${environment.apiUrl}/Products`);
+    return this.httpClient.get<Products[]>(`${environment.apiUrl}/api/Products`);
   }
 
   getProductById(id: number): Observable<Products>
   {
-    return this.httpClient.get<Products>(`${environment.apiUrl}/Products/${id}`);
+    return this.httpClient.get<Products>(`${environment.apiUrl}/api/Products/${id}`);
   }
 
   createProduct(products: Omit<Products, 'id'>):Observable<Products>
   {
-    return this.httpClient.post<Products>(`${environment.apiUrl}/Products`, products);
+    return this.httpClient.post<Products>(`${environment.apiUrl}/api/Products`, products);
   }
 
   updateProduct(id: number, products: Products): Observable<Products>
   {
-    return this.httpClient.put<Products>(`${environment.apiUrl}/Products/${id}`, products);
+    return this.httpClient.put<Products>(`${environment.apiUrl}/api/Products/${id}`, products);
   }
 
   deleteProduct(id: number): Observable<void>
   {
-    return this.httpClient.delete<void>(`${environment.apiUrl}/Products/${id}`);
+    return this.httpClient.delete<void>(`${environment.apiUrl}/api/Products/${id}`);
   }
 }

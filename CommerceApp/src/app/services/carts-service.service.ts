@@ -16,36 +16,36 @@ export class CartsServiceService {
 
   getAllCarts(): Observable<Carts[]>
   {
-    return this.httpClient.get<Carts[]>(`${environment.apiUrl}/Carts`);
+    return this.httpClient.get<Carts[]>(`${environment.apiUrl}/api/Carts`);
   }
 
   getCartById(id: number): Observable<Carts>
   {
-    return this.httpClient.get<Carts>(`${environment.apiUrl}/Carts/${id}`);
+    return this.httpClient.get<Carts>(`${environment.apiUrl}/api/Carts/${id}`);
   }
 
   createCart(): Observable<Carts>
   {
-    return this.httpClient.post<Carts>(`${environment.apiUrl}/Carts`, {});
+    return this.httpClient.post<Carts>(`${environment.apiUrl}/api/Carts`, {});
   }
 
   AddItemsToCart(cartId: number, productId: number, quantity: number): Observable<Carts>
   {
-    return this.httpClient.post<Carts>(`${environment.apiUrl}/Carts/${cartId}/items`,
+    return this.httpClient.post<Carts>(`${environment.apiUrl}/api/Carts/${cartId}/items`,
       {productId, quantity}
     );
   }
 
   UpdateCart(cartId: number, productId: number, quantity: number): Observable<Carts>
   {
-    return this.httpClient.put<Carts>(`${environment.apiUrl}/carts/${cartId}/items/${productId}`,
+    return this.httpClient.put<Carts>(`${environment.apiUrl}/api/carts/${cartId}/items/${productId}`,
       {quantity}
     );
   }
 
   RemoveItemFromCart(cartId: number, productId: number): Observable<void>
   {
-    return this.httpClient.delete<void>(`${environment.apiUrl}/carts/${cartId}/items/${productId}`,
+    return this.httpClient.delete<void>(`${environment.apiUrl}/api/carts/${cartId}/items/${productId}`,
       {
         params: {productId: productId}
       }
@@ -54,11 +54,11 @@ export class CartsServiceService {
 
   ClearCart(cartId: number): Observable<void>
   {
-      return this.httpClient.delete<void>(`${environment.apiUrl}/carts/${cartId}/items`);
+      return this.httpClient.delete<void>(`${environment.apiUrl}/api/carts/${cartId}/items`);
   }
 
   getCartItems(cartId: number): Observable<CartItems[]>
   {
-    return this.httpClient.get<CartItems[]>(`${environment.apiUrl}/Carts/${cartId}/items`);
+    return this.httpClient.get<CartItems[]>(`${environment.apiUrl}/api/Carts/${cartId}/items`);
   }
 }

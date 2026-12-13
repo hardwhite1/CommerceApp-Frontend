@@ -15,33 +15,39 @@ export class AuthService {
 
   constructor(private httpClient: HttpClient) { }
 
-  //register a new user
+  // Register a new user
   register(user: Register): Observable<any> {
-    return this.httpClient.post<any>(`${this.apiUrl}/auth/register`, user);
+    return this.httpClient.post<any>(
+      `${this.apiUrl}/api/auth/register`,
+      user
+    );
   }
 
-  //authenticate an existing user
+  // Authenticate an existing user
   login(credentials: Login): Observable<AuthResponse> {
-    return this.httpClient.post<AuthResponse>(`${this.apiUrl}/login?useCookies=false`, credentials)
-      .pipe(tap(response => {
+    return this.httpClient.post<AuthResponse>(
+      `${this.apiUrl}/login?useCookies=false`,
+      credentials
+    ).pipe(
+      tap(response => {
         sessionStorage.setItem('accessToken', response.accessToken);
-
         sessionStorage.setItem('refreshToken', response.refreshToken);
       })
     );
   }
 
-  //refresh expired access token
-  refreshToken(): Observable<AuthResponse>
-  {
+  // Refresh expired access token
+  refreshToken(): Observable<AuthResponse> {
     const refreshToken = sessionStorage.getItem('refreshToken');
 
-    return this.httpClient.post<AuthResponse>(`${this.apiUrl}/refresh`, { refreshToken })
-    .pipe(tap( response => {
-      sessionStorage.setItem('accesstoken', response.accessToken);
-
-      sessionStorage.setItem('refreshToken', response.refreshToken);
-    })
+    return this.httpClient.post<AuthResponse>(
+      `${this.apiUrl}/refresh`,
+      { refreshToken }
+    ).pipe(
+      tap(response => {
+        sessionStorage.setItem('accessToken', response.accessToken);
+        sessionStorage.setItem('refreshToken', response.refreshToken);
+      })
     );
   }
 
