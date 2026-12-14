@@ -19,6 +19,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthInterceptor } from './auth/interceptors/auth.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { PasswordResetComponent } from './auth/password-reset/password-reset.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -31,7 +32,8 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
     CheckoutComponent,
     OrdersComponent,
     PaymentsComponent,
-    WelcomePageComponent
+    WelcomePageComponent,
+    PasswordResetComponent
   ],
   imports: [
     BrowserModule,

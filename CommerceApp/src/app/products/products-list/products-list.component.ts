@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { error } from 'console';
 import { CartItems } from 'src/app/models/cart-items.model';
 import { Products } from 'src/app/models/products.model';
 import { CartsServiceService } from 'src/app/services/carts-service.service';
@@ -15,7 +16,6 @@ export class ProductsListComponent implements OnInit {
   products: Products[] = [];
   cartItems: CartItems[] = [];
 
-  private readonly cartStorageKey = 'commerceApp.cartId';
 
   constructor(
     private productsService: ProductsServiceService,
@@ -27,29 +27,26 @@ export class ProductsListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const cartId = Number(localStorage.getItem(this.cartStorageKey));
-    if (Number.isSafeInteger(cartId) && cartId > 0) {
-      this.cartsService.getCartItems(cartId).subscribe({
-        next: items => {
-          this.cartItems = items ?? [];
-        },
-        error: err => {
-          console.error(err);
-        }
-      });
-    }
 
+    // Retrieve the authenticated user's cart
+    this.cartsService.getMyCart().subscribe({
+      next: cart => {
+        this.cartItems = cart.cartItems ?? [];
+      },
+      error: err => {
+        console.error('Unable to retrieve cart:', err);
+      }
+    });
+
+    // Retrieve products
     this.productsService.getAllProducts().subscribe({
-      next: (records) => {
+      next: records => {
         this.products = records;
       },
       error: err => {
-        console.error(err)
-      },
-      complete: () =>{
-        console.log("Request processed successfuly", this.products)
+        console.error('Unable to retrieve products:', err);
       }
-    })
+    });
   }
 
 }
