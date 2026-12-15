@@ -59,6 +59,8 @@ export class ProductDetailsComponent implements OnInit {
       return;
     }
 
+    this.loadCartItems();
+
     this.productsService.getProductById(id).subscribe({
       next: (data) => {
         this.product = data ?? null;

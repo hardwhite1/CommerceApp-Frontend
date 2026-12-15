@@ -10,6 +10,7 @@ import { CartItemsComponent } from './cart/cart-items/cart-items.component';
 import { CheckoutComponent } from './cart/checkout/checkout.component';
 import { OrdersComponent } from './cart/orders/orders.component';
 import { PaymentsComponent } from './payments/payments/payments.component';
+import { PasswordResetComponent } from './auth/password-reset/password-reset.component';
 
 const routes: Routes = [
   {
@@ -17,6 +18,9 @@ const routes: Routes = [
   },
   {
     path: 'register', component: RegisterComponent
+  },
+  {
+    path: 'password-reset', component: PasswordResetComponent
   },
   {
     path: '', redirectTo: '/welcome', pathMatch: 'full'

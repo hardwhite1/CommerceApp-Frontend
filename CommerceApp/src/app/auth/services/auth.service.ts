@@ -32,6 +32,7 @@ export class AuthService {
       tap(response => {
         sessionStorage.setItem('accessToken', response.accessToken);
         sessionStorage.setItem('refreshToken', response.refreshToken);
+        sessionStorage.setItem('userEmail', credentials.email);
       })
     );
   }
@@ -56,6 +57,33 @@ export class AuthService {
   {
     sessionStorage.removeItem('accessToken');
     sessionStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('userEmail');
+  }
+
+  getCurrentUserEmail(): string | null {
+    const accessToken = sessionStorage.getItem('accessToken');
+    const payload = accessToken?.split('.')[1];
+
+    if (payload) {
+      try {
+        const base64Payload = payload
+          .replace(/-/g, '+')
+          .replace(/_/g, '/')
+          .padEnd(Math.ceil(payload.length / 4) * 4, '=');
+        const claims = JSON.parse(atob(base64Payload));
+        const email = claims.email
+          ?? claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress']
+          ?? claims.preferred_username;
+
+        if (typeof email === 'string' && email.trim()) {
+          return email;
+        }
+      } catch (err) {
+        console.error('Unable to read the email from the access token:', err);
+      }
+    }
+
+    return sessionStorage.getItem('userEmail');
   }
 
   //check whether an access token exists
