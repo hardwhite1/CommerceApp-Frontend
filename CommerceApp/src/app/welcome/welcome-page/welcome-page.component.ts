@@ -1,5 +1,6 @@
 
 import { Component, OnInit } from '@angular/core';
+import { AuthService } from 'src/app/auth/services/auth.service';
 import { CartsServiceService } from 'src/app/services/carts-service.service';
 
 @Component({
@@ -8,22 +9,30 @@ import { CartsServiceService } from 'src/app/services/carts-service.service';
   styleUrls: ['./welcome-page.component.css']
 })
 export class WelcomePageComponent implements OnInit {
-[x: string]: any;
-
   cartItemCount = 0;
+  cartId: number | null = null;
+  isAuthenticated = false;
+  userEmail: string | null = null;
 
   constructor(
-    private cartsService: CartsServiceService
+    private cartsService: CartsServiceService,
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
-    const cartId = localStorage.getItem('commerceApp.cartId');
+    this.isAuthenticated = this.authService.isAuthenticated();
+    this.userEmail = this.authService.getCurrentUserEmail();
 
-    if (cartId) {
-      this.cartsService.getCartById(Number(cartId)).subscribe({
-        next: (cart: any) => {
+    if (this.isAuthenticated) {
+      this.cartsService.getMyCart().subscribe({
+        next: cart => {
+          if (!this.isAuthenticated) {
+            return;
+          }
+
+          this.cartId = cart.id;
           this.cartItemCount = cart.cartItems?.reduce(
-            (total: number, item: any) => total + item.quantity,
+            (total, item) => total + item.quantity,
             0
           ) ?? 0;
         },
@@ -32,5 +41,13 @@ export class WelcomePageComponent implements OnInit {
         }
       });
     }
+  }
+
+  logOut(): void {
+    this.authService.logOut();
+    this.isAuthenticated = false;
+    this.userEmail = null;
+    this.cartId = null;
+    this.cartItemCount = 0;
   }
 }

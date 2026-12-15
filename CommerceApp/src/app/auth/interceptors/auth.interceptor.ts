@@ -19,7 +19,7 @@ import { Observable } from "rxjs";
         {
             const authRequest = request.clone({
                 setHeaders: {
-                    Authorization: 'Bearer ${accessToken}'
+                    Authorization: `Bearer ${accessToken}`
                 }
             });
             return next.handle(authRequest);

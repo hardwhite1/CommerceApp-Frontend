@@ -21,7 +21,6 @@ export class ProductDetailsComponent implements OnInit {
   isAddingToCart = false;
   cartItems: CartItems[] = [];
 
-  private readonly cartStorageKey = 'commerceApp.cartId';
 
   constructor(
     private route: ActivatedRoute,
@@ -51,11 +50,6 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const storedCartId = Number(localStorage.getItem(this.cartStorageKey));
-    if (Number.isSafeInteger(storedCartId) && storedCartId > 0) {
-      this.cartId = storedCartId;
-      this.loadCartItems();
-    }
 
     const idParam = this.route.snapshot.paramMap.get('id');
     const id = Number(idParam);
@@ -64,6 +58,8 @@ export class ProductDetailsComponent implements OnInit {
       this.router.navigate(['/products-list']);
       return;
     }
+
+    this.loadCartItems();
 
     this.productsService.getProductById(id).subscribe({
       next: (data) => {
@@ -97,21 +93,21 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   loadCartItems(): void {
-    if (this.cartId === null) {
-      this.cartItems = [];
-      return;
-    }
 
-    this.cartsService.getCartItems(this.cartId).subscribe({
-      next: (items) => {
-        this.cartItems = items ?? [];
+    this.cartsService.getMyCart().subscribe({
+      next: cart => {
+        this.cartId = cart.id;
+        this.cartItems = cart.cartItems ?? [];
 
         if (this.product) {
-          this.quantity = Math.min(this.quantity, this.availableStock || 1);
+          this.quantity = Math.min(
+            this.quantity,
+            this.availableStock || 1
+          );
         }
       },
       error: err => {
-        console.error(err);
+        console.error('Unable to load cart:', err);
       }
     });
   }
@@ -141,58 +137,67 @@ export class ProductDetailsComponent implements OnInit {
     });
   }
 
-  addItemToCart(): void
-  {
-    if (!this.product || this.isAddingToCart)
-    {
+  addItemToCart(): void {
+
+    if (!this.product || this.isAddingToCart) {
       return;
     }
 
-    const normalizedQuantity = Number.isFinite(this.quantity) ? Math.trunc(this.quantity) : 0;
-    const availableQuantity = this.availableStock;
-
-    if (normalizedQuantity < 1 || normalizedQuantity > availableQuantity) {
-      this.snackBar.open('Please select a valid quantity for this product.', 'Close', {
-        duration: 3000,
-        horizontalPosition: 'end',
-        verticalPosition: 'top'
-      });
+    if (this.quantity <= 0 || this.quantity > this.availableStock) {
       return;
     }
-
-    const product = this.product;
-    const cartId$ = this.cartId === null
-      ? this.cartsService.createCart().pipe(
-          tap(cart => {
-            this.cartId = cart.id;
-            localStorage.setItem(this.cartStorageKey, String(cart.id));
-          }),
-          map(cart => cart.id)
-        )
-      : of(this.cartId);
 
     this.isAddingToCart = true;
-    cartId$.pipe(
-      switchMap(cartId =>
-        this.cartsService.AddItemsToCart(cartId, product.id, normalizedQuantity)
+
+    this.cartsService.getMyCart().pipe(
+
+      // Save the authenticated user's cart ID
+      tap(cart => {
+        this.cartId = cart.id;
+        this.cartItems = cart.cartItems ?? [];
+      }),
+
+      // Add the selected product
+      switchMap(cart =>
+        this.cartsService.AddItemsToCart(
+          cart.id,
+          this.product!.id,
+          this.quantity
+        )
       ),
-      finalize(() => this.isAddingToCart = false)
+
+      // Reset loading state
+      finalize(() => {
+        this.isAddingToCart = false;
+      })
+
     ).subscribe({
-      next: ()=>{
-        this.snackBar.open('Product added to your cart successfully!', 'Close', {
-          duration: 5000,
-          horizontalPosition: 'end',
-          verticalPosition: 'top'
-        });
-        this.router.navigate(['checkout/', this.cartId]);
+
+      next: updatedCart => {
+
+        // Update local cart state
+        this.cartId = updatedCart.id;
+        this.cartItems = updatedCart.cartItems ?? [];
+
+        this.snackBar.open(
+          'Product added to cart successfully!',
+          'Close',
+          { duration: 3000 }
+        );
+
+        console.log('Updated cart:', updatedCart);
       },
-      error: err=>{
-        console.error(err);
-        this.snackBar.open('Unable to add this product to your cart. Please try again.', 'Close', {
-          duration: 5000
-        });
+
+      error: err => {
+
+        console.error('Unable to add product:', err);
+
+        this.snackBar.open(
+          err.error?.message || 'Unable to add product to cart.',
+          'Close',
+          { duration: 3000 }
+        );
       }
     });
   }
-
 }

@@ -32,7 +32,8 @@ export class LoginComponent implements OnInit {
       password: ['',[
         Validators.minLength(6),
         Validators.required
-      ]]
+      ]],
+      rememberMe: [false]
 
     });
 

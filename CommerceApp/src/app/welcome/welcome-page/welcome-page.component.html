@@ -14,13 +14,20 @@
     <div class="nav-actions">
 
         <!-- Shopping Cart -->
-        <button class="cart-button" routerLink="checkout/:cartId">
+        <button class="cart-button"
+                [routerLink]="cartId ? ['/checkout', cartId] : ['/cart-items']">
             <span class="cart-icon">🛒</span>
             <span class="cart-count">{{ cartItemCount }}</span>
         </button>
 
-        <a routerLink="/login" class="login-link">Login</a>
-        <a routerLink="/register" class="register-button">Sign Up</a>
+        <ng-container *ngIf="isAuthenticated; else guestActions">
+            <span class="login-link">Welcome, {{ userEmail }}</span>
+            <button type="button" class="register-button" (click)="logOut()">Logout</button>
+        </ng-container>
+        <ng-template #guestActions>
+            <a routerLink="/login" class="login-link">Login</a>
+            <a routerLink="/register" class="register-button">Sign Up</a>
+        </ng-template>
     </div>
 </nav>
 
@@ -46,7 +53,7 @@
                 Explore Products <span>→</span>
             </button>
 
-            <button routerLink="/cart-items" class="secondary-button">
+            <button [routerLink]="cartId ? ['/checkout', cartId] : ['/cart-items']" class="secondary-button">
                 View My Cart
             </button>
         </div>
@@ -202,8 +209,8 @@
     <div class="footer-links">
         <a routerLink="/products-list">Shop</a>
         <a routerLink="/my-orders">My Orders</a>
-        <a routerLink="/login">Login</a>
-        <a routerLink="/register">Register</a>
+        <a *ngIf="!isAuthenticated" routerLink="/login">Login</a>
+        <a *ngIf="!isAuthenticated" routerLink="/register">Register</a>
     </div>
 
     <p class="copyright">
